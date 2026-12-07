@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <title>Портал</title>
 <meta name="apple-mobile-web-app-title" content="Портал">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,9 +36,18 @@ ol{text-align:left;padding-left:22px;color:#4a5856}
 <script>
 // Адрес опубликованного портала (/exec)
 var PORTAL='https://script.google.com/macros/s/AKfycbynlAIX47_r8O6NlSHA0n67QRm8ezNC5IK3feReqc828MftPZDMwG5q4DVxOu0O0eNJ/exec';
-document.getElementById('open').href=PORTAL;
+// Ключ входа лежит только в памяти этого телефона. Портал присылает его после входа по коду (#save=…).
+var KEY='fm-portal-key',key='',m=/^#save=([0-9a-f]{64})$/.exec(location.hash);
+try{
+  if(m){localStorage.setItem(KEY,m[1]);}
+  key=localStorage.getItem(KEY)||'';
+}catch(e){if(m)key=m[1];}
+if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+if(!/^[0-9a-f]{64}$/.test(key))key='';
+var target=PORTAL+(key?'#k='+key:'');
+document.getElementById('open').href=target;
 var standalone=window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||/[?&]app=1/.test(location.search);
-if(standalone)location.replace(PORTAL);
+if(standalone||m)location.replace(target);
 </script>
 </body>
 </html>
